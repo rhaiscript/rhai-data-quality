@@ -1,8 +1,8 @@
 [package]
 name = "rhai-data-quality"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
-description = "Rhai packages for cleaning business data: emails, phone numbers, names, companies, postcodes, dates in mixed formats, Excel serial dates, amounts, currencies and text."
+description = "Rhai packages for cleaning business data: emails, phone numbers, names, companies, fuzzy matching, postcodes, dates in mixed formats, Excel serial dates, amounts, currencies and text."
 license = "MIT"
 repository = "https://github.com/rhaiscript/rhai-data-quality"
 documentation = "https://docs.rs/rhai-data-quality"

@@ -8,7 +8,7 @@ Reusable [Rhai](https://rhai.rs) functions for cleaning business data: contact a
 
 | Module | What it does |
 |---|---|
-| [data-quality](data-quality/data-quality.rhai) | Cleans and checks contact and company records: emails (including disposable addresses), phone numbers, names, company names, domains, URLs, US ZIP codes and states, Canadian and UK postcodes, country codes, Luhn check digits, match keys for people and websites, and missing fields |
+| [data-quality](data-quality/data-quality.rhai) | Cleans and checks contact and company records: emails (including disposable addresses), phone numbers, names, company names, domains, URLs, US ZIP codes and states, Canadian and UK postcodes, country codes, Luhn check digits, match keys for people and websites, missing fields, Jaro-Winkler similarity and an email domain check |
 | [dates](dates/dates.rhai) | Reads dates written in common formats into YYYY-MM-DD, converts Excel serial dates and Unix timestamps, counts and adds days and working days, and gives the weekday, ISO week, end of month, quarter, fiscal year and quarter, months and ages |
 | [numbers](numbers/numbers.rhai) | Reads numbers and amounts written in US or European formats, percentages and currency codes; banker's rounding, display formatting, percent change, safe division, durations, currency rounding, amounts in words and clamping |
 | [text](text/text.rhai) | Everyday text clean-up: remove accents, slugs, truncate at a word, initials, mask the middle of a value, left-pad codes, strip HTML snippets, count words, title, snake, camel and kebab case, hashtags and mentions, and typographic quotes and dashes to plain text |
@@ -22,7 +22,7 @@ In Neblex, for jobs that are awkward in a script, such as parsing emails, XML, P
 ```toml
 [dependencies]
 rhai = "1.25"
-rhai-data-quality = "0.6"
+rhai-data-quality = "0.7"
 ```
 
 Register the package with an engine and every function is available to scripts:
@@ -106,6 +106,8 @@ Use it to clean records before they reach a CRM, ERP or warehouse, and to build 
 | `website_match_key(v)` | the registrable domain of a website or email address | `"shop.acme.co.uk"` → `"acme.co.uk"`, `"jane@sales.acme.com"` → `"acme.com"` |
 | `missing_fields(record, fields)` | the listed fields that are missing or blank | `["company", "phone"]` |
 | `completeness(record, fields)` | share of the listed fields that are filled in, 0.0 to 1.0 | `0.67` |
+| `jaro_winkler(a, b)` | Jaro-Winkler similarity from 0.0 to 100.0 (prefix weight 0.1); case-sensitive, so compare match keys; missing or empty text scores 0.0 | `jaro_winkler("martha", "marhta")` → `96.11` (rounded), `jaro_winkler("cedar vain dental group", "cedar vane dental group")` → `97.35` |
+| `same_domain(email, domain)` | true when the email address is at that domain; the domain can be a website or email address, and subdomains don't count | `same_domain("Jane@Acme.com", "https://www.acme.com")` → `true`, `same_domain("jane@eu.acme.com", "acme.com")` → `false` |
 
 Each function returns a value and changes nothing else, so you can combine them in any order. Invalid input returns an empty or false result instead of stopping the flow, so you can route those records to review.
 
@@ -144,6 +146,21 @@ the step returns:
 
 From there, a filter on `email_valid` or `missing` can send incomplete records to a person for review, and a Deduplicate step can match on `company_key` or `email_match_key`.
 
+To match a record to a known account by company name, score the match keys and check a second field before accepting the match:
+
+```rhai
+let score = jaro_winkler(company_match_key(item.company), company_match_key(item.account_name));
+item.account_match = if score >= item.upper && same_domain(item.email, item.account_domain) {
+    "match"
+} else if score >= item.lower {
+    "review"
+} else {
+    "no match"
+};
+```
+
+Set `upper` and `lower` from pairs you have labeled by hand: different companies with similar names, such as "Coral Reef Seafood" and "Coral Bend Seafood", can score above 90.
+
 ### Limits
 
 - `is_valid_email` checks the format only, and rejects international (non-ASCII) addresses.
@@ -151,6 +168,8 @@ From there, a filter on `email_valid` or `missing` can send incomplete records t
 - `title_case_name` capitalizes every part, including particles such as "van" or "de".
 - `split_full_name` puts everything after the first word into `last_name`.
 - `name_match_key` knows about 80 common English nicknames (Bob, Bill, Liz, Katie ...) and only expands the first word; a single word is kept as written.
+- `jaro_winkler` gives the same scores as the common Jaro-Winkler implementations (checked against RapidFuzz on 3,000 pairs), except that missing or empty text scores 0.0 instead of 100.0. It compares every character with every other, so keep inputs to names and short values; long text can reach a sandbox's operation limit.
+- `same_domain` compares exact domains. Free email addresses (check with `is_free_email`) and companies that share or change a domain need a person to decide.
 - Core Rhai has no regular expressions, so the checks are written character by character.
 
 ## dates

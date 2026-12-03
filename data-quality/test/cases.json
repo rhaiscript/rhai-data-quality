@@ -901,6 +901,186 @@
    "func": "website_match_key",
    "input": null,
    "expected": ""
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "martha",
+   "arg": "marhta",
+   "expected": 96.1111
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "dwayne",
+   "arg": "duane",
+   "expected": 84.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "dixon",
+   "arg": "dicksonx",
+   "expected": 81.3333
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "jellyfish",
+   "arg": "smellyfish",
+   "expected": 89.6296
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "cedar vain dental group",
+   "arg": "cedar vane dental group",
+   "expected": 97.3518
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "coral reef seafood distributors",
+   "arg": "coral bend seafood distributors",
+   "expected": 93.2719
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "cedar grove dental group",
+   "arg": "cedar vane dental group",
+   "expected": 92.9037
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "lone juniper coffee",
+   "arg": "lone juniper fleet services",
+   "expected": 89.3109
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "acme",
+   "arg": "acme",
+   "expected": 100.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "a",
+   "arg": "a",
+   "expected": 100.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "a",
+   "arg": "b",
+   "expected": 0.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "abc",
+   "arg": "xyz",
+   "expected": 0.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "ACME",
+   "arg": "acme",
+   "expected": 0.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "müller",
+   "arg": "muller",
+   "expected": 90.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "ab",
+   "arg": "ba",
+   "expected": 0.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "crate",
+   "arg": "trace",
+   "expected": 73.3333
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "",
+   "arg": "",
+   "expected": 0.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": null,
+   "arg": "acme",
+   "expected": 0.0
+  },
+  {
+   "func": "jaro_winkler",
+   "input": "acme",
+   "arg": "",
+   "expected": 0.0
+  },
+  {
+   "func": "same_domain",
+   "input": "Jane@Acme.com",
+   "arg": "acme.com",
+   "expected": true
+  },
+  {
+   "func": "same_domain",
+   "input": "Jane@Acme.com",
+   "arg": "https://www.acme.com/about",
+   "expected": true
+  },
+  {
+   "func": "same_domain",
+   "input": "jane@acme.com",
+   "arg": "jo@acme.com",
+   "expected": true
+  },
+  {
+   "func": "same_domain",
+   "input": "jane@eu.acme.com",
+   "arg": "acme.com",
+   "expected": false
+  },
+  {
+   "func": "same_domain",
+   "input": "nan@baywick.example",
+   "arg": "baywick.example",
+   "expected": true
+  },
+  {
+   "func": "same_domain",
+   "input": "ada.finn@webmail.example",
+   "arg": "cedarvane.example",
+   "expected": false
+  },
+  {
+   "func": "same_domain",
+   "input": "jane@acme.com",
+   "arg": "acme.co",
+   "expected": false
+  },
+  {
+   "func": "same_domain",
+   "input": "no-at-sign",
+   "arg": "acme.com",
+   "expected": false
+  },
+  {
+   "func": "same_domain",
+   "input": null,
+   "arg": "acme.com",
+   "expected": false
+  },
+  {
+   "func": "same_domain",
+   "input": "jane@acme.com",
+   "arg": null,
+   "expected": false
+  },
+  {
+   "func": "same_domain",
+   "input": "jane@acme.com",
+   "arg": "",
+   "expected": false
   }
  ]
 }

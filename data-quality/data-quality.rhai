@@ -702,3 +702,72 @@ fn website_match_key(v) {
     }
     out
 }
+
+// ---------- Fuzzy matching ----------
+
+// Jaro-Winkler similarity of two texts, from 0.0 (nothing in common) to 100.0 (the same), with the
+// usual prefix weight of 0.1. It is case-sensitive, so compare match keys rather than raw names:
+// jaro_winkler(company_match_key(a), company_match_key(b)). Missing or empty text scores 0.0, so two
+// blank names never look like a match. jaro_winkler("martha", "marhta") gives 96.1 (rounded).
+fn jaro_winkler(a, b) {
+    if type_of(a) != "string" || type_of(b) != "string" { return 0.0; }
+    if a.len() == 0 || b.len() == 0 { return 0.0; }
+    if a == b { return 100.0; }
+    let x = [];
+    for c in a { x.push(c); }
+    let y = [];
+    for c in b { y.push(c); }
+    let lx = x.len();
+    let ly = y.len();
+    let w = if lx > ly { lx / 2 - 1 } else { ly / 2 - 1 };
+    if w < 0 { w = 0; }
+    let xm = [];
+    xm.pad(lx, false);
+    let ym = [];
+    ym.pad(ly, false);
+    let m = 0;
+    for i in 0..lx {
+        let lo = if i > w { i - w } else { 0 };
+        let hi = if i + w + 1 < ly { i + w + 1 } else { ly };
+        for j in lo..hi {
+            if !ym[j] && y[j] == x[i] {
+                xm[i] = true;
+                ym[j] = true;
+                m += 1;
+                break;
+            }
+        }
+    }
+    if m == 0 { return 0.0; }
+    let half_t = 0;
+    let k = 0;
+    for i in 0..lx {
+        if xm[i] {
+            while !ym[k] { k += 1; }
+            if x[i] != y[k] { half_t += 1; }
+            k += 1;
+        }
+    }
+    let mf = m.to_float();
+    let t = (half_t / 2).to_float();
+    let jaro = (mf / lx.to_float() + mf / ly.to_float() + (mf - t) / mf) / 3.0;
+    // Rhai treats floats this close as equal, so scale the difference to compare strictly, as other
+    // Jaro-Winkler libraries do (0.7000000000000001 counts as above 0.7).
+    if (jaro - 0.7) * 1.0e12 > 0.0 {
+        let p = 0;
+        while p < 4 && p < lx && p < ly && x[p] == y[p] { p += 1; }
+        jaro += p.to_float() * 0.1 * (1.0 - jaro);
+    }
+    jaro * 100.0
+}
+
+// True when the email address is at the given domain. The domain may also be written as a website
+// or an email address; case and a leading "www." are ignored. Subdomains don't count, so
+// "jane@eu.acme.com" is not at "acme.com" (compare website_match_key of both for that). False when
+// either is missing. Use it as a second check before accepting a fuzzy or AI match:
+// same_domain("Jane@Acme.com", "https://www.acme.com") gives true.
+fn same_domain(email, domain) {
+    let e = email_domain(email);
+    let d = domain_from_url(domain);
+    e != "" && e == d
+}

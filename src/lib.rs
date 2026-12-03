@@ -45,7 +45,7 @@
 //! | Package | Script | What it does |
 //! |---|---|---|
 //! | [`DataQualityPackage`] | all four | everything below |
-//! | [`ContactsPackage`] | `data-quality.rhai` | emails, phone numbers, names, company names, domains, URLs, postcodes, states, countries, Luhn check digits, match keys for finding duplicates, missing fields |
+//! | [`ContactsPackage`] | `data-quality.rhai` | emails, phone numbers, names, company names, domains, URLs, postcodes, states, countries, Luhn check digits, match keys for finding duplicates, missing fields, Jaro-Winkler similarity, email domain check |
 //! | [`DatesPackage`] | `dates.rhai` | dates in mixed formats to `YYYY-MM-DD`, Excel serial dates, Unix timestamps, business days, ISO weeks, fiscal periods, months and ages |
 //! | [`NumbersPackage`] | `numbers.rhai` | amounts in US or European formats, percentages, currency codes, banker's rounding, display formatting, durations, amounts in words |
 //! | [`TextPackage`] | `text.rhai` | accents, slugs, truncation, masking, padding, HTML snippets, title, snake, camel and kebab case |
@@ -145,7 +145,8 @@ script_package!(
 script_package!(
     /// Contact and company records (`data-quality.rhai`): emails, phone numbers, names, company
     /// names, domains, URLs, US ZIP codes and states, Canadian and UK postcodes, country codes,
-    /// Luhn check digits, match keys for finding duplicates, and missing fields.
+    /// Luhn check digits, match keys for finding duplicates, missing fields, Jaro-Winkler similarity
+    /// and an email domain check.
     ContactsPackage,
     "rhai_data_quality::contacts",
     [sources::DATA_QUALITY]

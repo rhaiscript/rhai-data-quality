@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- `jaro_winkler` and `same_domain` in data-quality: Jaro-Winkler similarity for matching names (0.0 to 100.0, the same scores as common implementations, with missing or empty text scoring 0.0), and a check that an email address is at an account's domain, as a second field before accepting a fuzzy match.
+
 ## 0.6.0
 
 - Published as a Rust crate, `rhai-data-quality`. Each module is a Rhai package (`ContactsPackage`, `DatesPackage`, `NumbersPackage` and `TextPackage`), and `DataQualityPackage` has all four. Register one with `register_into_engine`, or with `register_into_engine_as` to use a namespace.

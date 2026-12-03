@@ -28,6 +28,15 @@ let got = switch item.func {
   "name_match_key" => name_match_key(item.input),
   "phone_display" => phone_display(item.input, item.arg),
   "website_match_key" => website_match_key(item.input),
+  "jaro_winkler" => jaro_winkler(item.input, item.arg),
+  "same_domain" => same_domain(item.input, item.arg),
   _ => "unknown function"
 };
-#{ func: item.func, input: item.input, expected: item.expected, got: got, pass: got == item.expected }
+// Similarity scores are floats: they pass when within 0.0001 of the expected value.
+let pass = if type_of(got) == "f64" && type_of(item.expected) == "f64" {
+  let d = got - item.expected;
+  d < 0.0001 && d > -0.0001
+} else {
+  got == item.expected
+};
+#{ func: item.func, input: item.input, expected: item.expected, got: got, pass: pass }
