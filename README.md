@@ -180,6 +180,7 @@ Use it when dates arrive as text in mixed formats, from spreadsheets, CSV export
 |---|---|---|
 | `to_iso_date(v, order)` | the date as YYYY-MM-DD, or `""` when it can't be read or isn't a real date; `order` is `"mdy"` or `"dmy"` for all-number dates | `to_iso_date("04/03/2026", "mdy")` → `"2026-04-03"`, with `"dmy"` → `"2026-03-04"` |
 | `excel_serial_to_iso(v)` | the date for an Excel serial number (Excel's default 1900 date system); a time fraction is ignored | `45750` → `"2025-04-03"` |
+| `excel_serial_to_iso(v, system)` | the same for a workbook's date system, `1900` or `1904` (an XLSX file with `workbookPr date1904="1"`); `""` for any other system | `excel_serial_to_iso(46115, 1904)` → `"2030-04-04"`, with `1900` → `"2026-04-03"` |
 | `is_valid_iso_date(v)` | true when the value is exactly YYYY-MM-DD and a real date | `"2026-02-30"` → `false` |
 | `days_between(a, b)` | whole days from date `a` to date `b`, both YYYY-MM-DD | `days_between("2026-04-03", "2026-04-01")` → `-2` |
 | `is_leap_year(y)` | true for leap years | `2024` → `true`, `1900` → `false` |

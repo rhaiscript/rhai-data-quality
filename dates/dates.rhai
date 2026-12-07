@@ -161,29 +161,41 @@ fn date_from_days(n) {
     iso_from_parts(y, m, d)
 }
 
+// The whole-day part of an Excel serial (integer, float or numeric string), or -1 when it isn't one.
+fn excel_serial_days(v) {
+    let t = type_of(v);
+    if t == "i64" { return v; }
+    if t == "f64" { return v.floor().to_int(); }
+    if t != "string" { return -1; }
+    let s = v;
+    s.trim();
+    if s.len() == 0 { return -1; }
+    let dot = s.index_of('.');
+    if dot >= 0 { s = s.sub_string(0, dot); }
+    if s.len() == 0 { return -1; }
+    for c in s {
+        if c < '0' || c > '9' { return -1; }
+    }
+    parse_int(s)
+}
+
 // Converts an Excel date serial number (as Excel stores dates, 45750 = 2025-04-03) to YYYY-MM-DD.
 // A time fraction is ignored. Uses Excel's default 1900 date system. Returns "" for values
 // below 1, for 60 (Excel's nonexistent 1900-02-29) and for anything that isn't a number.
 fn excel_serial_to_iso(v) {
-    let t = type_of(v);
-    let n = 0;
-    if t == "i64" {
-        n = v;
-    } else if t == "f64" {
-        n = v.floor().to_int();
-    } else if t == "string" {
-        let s = v;
-        s.trim();
-        if s.len() == 0 { return ""; }
-        let dot = s.index_of('.');
-        if dot >= 0 { s = s.sub_string(0, dot); }
-        for c in s {
-            if c < '0' || c > '9' { return ""; }
-        }
-        n = parse_int(s);
-    } else {
-        return "";
+    excel_serial_to_iso(v, 1900)
+}
+
+// The same, for a workbook's date system: 1900 (the default) or 1904 (workbooks with
+// workbookPr date1904="1", mostly from older Mac Excel). In the 1904 system serial 0 is
+// 1904-01-01 and there is no leap-year quirk. Returns "" for any other system.
+fn excel_serial_to_iso(v, system) {
+    let n = excel_serial_days(v);
+    if system == 1904 {
+        if n < 0 || n > 2957003 { return ""; }
+        return date_from_days(days_from_civil(1904, 1, 1) + n);
     }
+    if system != 1900 { return ""; }
     if n < 1 || n == 60 || n > 2958465 { return ""; }
     // Serials up to 59 count from 1900-01-01; from 61 on, Excel's extra 1900-02-29 is skipped.
     let base = if n < 60 { days_from_civil(1899, 12, 31) } else { days_from_civil(1899, 12, 30) };

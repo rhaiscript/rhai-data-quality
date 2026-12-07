@@ -193,6 +193,78 @@
    "expected": ""
   },
   {
+   "func": "excel_serial_to_iso",
+   "input": 46115,
+   "arg": 1900,
+   "expected": "2026-04-03"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 46115,
+   "arg": 1904,
+   "expected": "2030-04-04"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 0,
+   "arg": 1904,
+   "expected": "1904-01-01"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 60,
+   "arg": 1904,
+   "expected": "1904-03-01"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 59,
+   "arg": 1904,
+   "expected": "1904-02-29"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": "1462.5",
+   "arg": 1904,
+   "expected": "1908-01-02"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": -1,
+   "arg": 1904,
+   "expected": ""
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 2957003,
+   "arg": 1904,
+   "expected": "9999-12-31"
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 2957004,
+   "arg": 1904,
+   "expected": ""
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 60,
+   "arg": 1900,
+   "expected": ""
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": 45750,
+   "arg": 1902,
+   "expected": ""
+  },
+  {
+   "func": "excel_serial_to_iso",
+   "input": "abc",
+   "arg": 1904,
+   "expected": ""
+  },
+  {
    "func": "days_between",
    "input": "2024-02-28",
    "arg": "2026-03-01",

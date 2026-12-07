@@ -3,7 +3,7 @@
 let got = switch item.func {
   "to_iso_date" => to_iso_date(item.input, item.arg),
   "is_valid_iso_date" => is_valid_iso_date(item.input),
-  "excel_serial_to_iso" => excel_serial_to_iso(item.input),
+  "excel_serial_to_iso" => if "arg" in item { excel_serial_to_iso(item.input, item.arg) } else { excel_serial_to_iso(item.input) },
   "days_between" => days_between(item.input, item.arg),
   "is_leap_year" => is_leap_year(item.input),
   "days_in_month" => days_in_month(item.input, item.arg),

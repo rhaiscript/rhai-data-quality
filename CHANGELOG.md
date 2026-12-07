@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `excel_serial_to_iso(v, system)` in dates: converts serials from workbooks that use the 1904 date system (serial 0 is 1904-01-01) as well as the default 1900 system. The one-argument form is unchanged. Suggested in [discussion #1220](https://github.com/rhaiscript/rhai/discussions/1220).
+
 ## 0.7.0
 
 - `jaro_winkler` and `same_domain` in data-quality: Jaro-Winkler similarity for matching names (0.0 to 100.0, the same scores as common implementations, with missing or empty text scoring 0.0), and a check that an email address is at an account's domain, as a second field before accepting a fuzzy match.
